@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="HSBC Private Bank — KYC Approval Workflow product presentation" />
+<title>HSBC Private Bank — KYC Approval Workflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* =========================================================
+   DESIGN TOKENS — HSBC Red theme
+   ========================================================= */
+:root {
+  --red:        #DB0011;
+  --red-dark:   #7A0010;
+  --red-soft:   #F5E6E8;
+  --ink:        #1A1A1A;
+  --ink-2:      #2E2E2E;
+  --muted:      #666666;
+  --line:       #E5E5E5;
+  --bg:         #FFFFFF;
+  --bg-alt:     #FAFAFA;
+  --bg-dark:    #0E0E0E;
+  --shadow-sm:  0 1px 2px rgba(0,0,0,.04), 0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 12px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:  0 24px 48px rgba(0,0,0,.08), 0 8px 16px rgba(0,0,0,.04);
+  --radius-sm:  8px;
+  --radius:     14px;
+  --radius-lg:  22px;
+  --ease:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out:   cubic-bezier(0.7, 0, 0.84, 0);
+  --font:       'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* =========================================================
+   LAYOUT PRIMITIVES
+   ========================================================= */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.section { padding: 120px 0; position: relative; }
+.section--alt { background: var(--bg-alt); }
+.section--ink { background: var(--ink); color: #fff; }
+.section--red { background: var(--red); color: #fff; }
+
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+  position: relative;
+  padding-left: 28px;
+}
+.eyebrow::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+}
+.eyebrow--light { color: #fff; }
+.eyebrow--light::before { background: #fff; }
+
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+h1 { font-size: clamp(40px, 6vw, 76px); font-weight: 800; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); }
+h3 { font-size: clamp(22px, 2vw, 28px); }
+h4 { font-size: 18px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 60ch; line-height: 1.55; }
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 18px 0;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.nav.is-scrolled { border-bottom-color: var(--line); background: rgba(255,255,255,0.95); }
+.nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.nav__brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 14px; letter-spacing: 0.12em;
+  color: var(--ink);
+}
+.nav__brand-mark {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--red);
+  display: grid; place-items: center;
+  color: #fff; font-size: 14px; font-weight: 800;
+}
+.nav__links { display: flex; gap: 4px; }
+.nav__link {
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  padding: 8px 12px; border-radius: 8px;
+  position: relative;
+  transition: color 0.2s var(--ease);
+}
+.nav__link:hover { color: var(--ink); }
+.nav__link.is-active { color: var(--red); }
+.nav__link.is-active::after {
+  content: ""; position: absolute;
+  left: 12px; right: 12px; bottom: 2px;
+  height: 2px; background: var(--red);
+  border-radius: 1px;
+}
+.nav__cta {
+  font-size: 13px; font-weight: 600; color: #fff;
+  background: var(--red); padding: 10px 18px; border-radius: 999px;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.nav__cta:hover { background: var(--red-dark); transform: translateY(-1px); }
+
+@media (max-width: 900px) {
+  .nav__links { display: none; }
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 140px 0 80px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, var(--bg-alt) 100%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--red-soft) 0%, transparent 70%);
+  filter: blur(40px);
+  z-index: 0;
+  pointer-events: none;
+}
+.hero__inner { position: relative; z-index: 1; max-width: 880px; }
+.hero__meta {
+  display: flex; gap: 24px; align-items: center;
+  margin-bottom: 32px;
+  font-size: 12px; letter-spacing: 0.15em;
+  text-transform: uppercase; font-weight: 600;
+  color: var(--muted);
+}
+.hero__meta-divider { width: 24px; height: 2px; background: var(--red); }
+.hero__title { color: var(--ink); margin-bottom: 24px; }
+.hero__title em { color: var(--red); font-style: normal; }
+.hero__sub { font-size: 22px; color: var(--ink-2); max-width: 600px; margin-bottom: 40px; }
+.hero__flow {
+  display: flex; align-items: center; gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  margin-bottom: 56px;
+}
+.hero__flow-chip {
+  padding: 10px 18px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.hero__flow-chip.is-red { background: var(--red); color: #fff; border-color: var(--red); }
+.hero__flow-arrow { color: var(--red); font-weight: 800; }
+.hero__cta-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 999px;
+  font-weight: 600; font-size: 14px;
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.btn--primary { background: var(--red); color: #fff; box-shadow: 0 8px 24px rgba(219,0,17,.25); }
+.btn--primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(219,0,17,.35); }
+.btn--ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.btn--ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
+.btn--ink { background: var(--ink); color: #fff; }
+.btn--ink:hover { background: #000; transform: translateY(-2px); }
+
+/* scroll cue */
+.scroll-cue {
+  position: absolute; bottom: 32px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  opacity: 0.7;
+}
+.scroll-cue__line {
+  width: 1px; height: 36px; background: var(--line);
+  position: relative; overflow: hidden;
+}
+.scroll-cue__line::after {
+  content: ""; position: absolute; top: -20px; left: 0;
+  width: 100%; height: 20px; background: var(--red);
+  animation: scroll-cue 1.8s var(--ease) infinite;
+}
+@keyframes scroll-cue {
+  0% { top: -20px; } 100% { top: 100%; }
+}
+
+/* =========================================================
+   PROBLEM / STAT CARDS
+   ========================================================= */
+.problem__header { max-width: 720px; margin-bottom: 64px; }
+.problem__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.stat-card {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 36px 28px;
+  position: relative; overflow: hidden;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.stat-card__label {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 20px;
+}
+.stat-card__value {
+  font-size: 56px; font-weight: 800; color: var(--red);
+  line-height: 1; letter-spacing: -0.03em; margin-bottom: 8px;
+}
+.stat-card__value-suffix { font-size: 24px; color: var(--red-dark); margin-left: 4px; font-weight: 700; }
+.stat-card__detail { font-size: 15px; color: var(--ink-2); }
+.stat-card__bar {
+  height: 4px; background: var(--line); border-radius: 2px;
+  margin-top: 20px; overflow: hidden;
+}
+.stat-card__bar-fill { height: 100%; background: var(--red); width: 0; transition: width 1.2s var(--ease); }
+.stat-card__bar-label {
+  font-size: 11px; color: var(--muted); margin-top: 8px;
+  display: flex; justify-content: space-between;
+}
+@media (max-width: 900px) { .problem__grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   WORKFLOW (interactive)
+   ========================================================= */
+.workflow__header { max-width: 720px; margin-bottom: 56px; }
+.workflow__stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.stage {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+  overflow: hidden;
+}
+.stage:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--red); }
+.stage__num {
+  position: absolute; top: 24px; right: 24px;
+  font-size: 72px; font-weight: 800; color: var(--red-soft);
+  line-height: 1; letter-spacing: -0.04em;
+  transition: color 0.3s var(--ease);
+}
+.stage:hover .stage__num { color: var(--red); }
+.stage__chip {
+  display: inline-block;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--red);
+  background: var(--red-soft); padding: 4px 10px; border-radius: 4px;
+  margin-bottom: 14px;
+}
+.stage__name { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.stage__role { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.stage__goal { font-size: 14px; color: var(--ink-2); font-style: italic; margin-bottom: 18px; line-height: 1.5; }
+.stage__toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--red);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+.stage__toggle-arrow { transition: transform 0.3s var(--ease); }
+.stage.is-open .stage__toggle-arrow { transform: rotate(180deg); }
+.stage__details {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s var(--ease), margin-top 0.4s var(--ease);
+}
+.stage.is-open .stage__details { max-height: 600px; margin-top: 16px; }
+.stage__details ul { list-style: none; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.stage__details li {
+  font-size: 13px; color: var(--ink-2);
+  padding: 8px 0; padding-left: 22px;
+  position: relative;
+}
+.stage__details li::before {
+  content: ""; position: absolute; left: 0; top: 16px;
+  width: 12px; height: 2px; background: var(--red);
+}
+@media (max-width: 900px) { .workflow__stages { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   ROLES GRID
+   ========================================================= */
+.roles__header { max-width: 720px; margin-bottom: 56px; }
+.roles__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.role {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 24px;
+  position: relative; overflow: hidden;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.role::before {
+  content: ""; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--red);
+  transform: scaleY(0); transform-origin: top;
+  transition: transform 0.3s var(--ease);
+}
+.role:hover { transform: translateY(-2px); border-color: var(--red); }
+.role:hover::before { transform: scaleY(1); }
+.role__name { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.role__desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
+.role__persona {
+  font-size: 12px; color: var(--ink-2);
+  padding-top: 14px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px;
+}
+.role__avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--red-soft); color: var(--red);
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700;
+}
+@media (max-width: 900px) { .roles__grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   ARCHITECTURE (layered)
+   ========================================================= */
+.arch__header { max-width: 720px; margin-bottom: 56px; }
+.arch__layers { display: flex; flex-direction: column; gap: 12px; }
+.arch-layer {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.arch-layer:hover { transform: translateX(4px); border-color: var(--red); }
+.arch-layer__label {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #fff;
+  background: var(--red); padding: 8px 14px; border-radius: 6px;
+  text-align: center;
+}
+.arch-layer__label--alt { background: var(--ink); }
+.arch-layer__items { display: flex; flex-wrap: wrap; gap: 8px; }
+.arch-layer__pill {
+  font-size: 13px; color: var(--ink-2);
+  background: var(--bg-alt); border: 1px solid var(--line);
+  padding: 6px 12px; border-radius: 999px;
+}
+.arch-layer__items--side { border-left: 1px solid var(--line); padding-left: 24px; }
+@media (max-width: 900px) {
+  .arch-layer { grid-template-columns: 1fr; }
+  .arch-layer__items--side { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+}
+
+/* =========================================================
+   COMPLIANCE — 4 jurisdictions
+   ========================================================= */
+.comp__header { max-width: 720px; margin-bottom: 56px; }
+.comp__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.jur {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 24px;
+  display: flex; flex-direction: column;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.jur:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.jur__flag {
+  display: inline-block;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.15em;
+  color: var(--red); background: var(--red-soft);
+  padding: 4px 10px; border-radius: 4px;
+  align-self: flex-start; margin-bottom: 16px;
+}
+.jur__country { font-size: 28px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.jur__reg { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.jur__list { list-style: none; }
+.jur__list li {
+  font-size: 12px; color: var(--ink-2);
+  padding: 5px 0; padding-left: 16px;
+  position: relative; line-height: 1.4;
+}
+.jur__list li::before {
+  content: ""; position: absolute; left: 0; top: 12px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red);
+}
+@media (max-width: 900px) { .comp__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .comp__grid { grid-template-columns: 1fr; } }
+
+.comp__footer {
+  margin-top: 48px; padding: 24px 32px;
+  background: var(--ink); color: #fff;
+  border-radius: var(--radius);
+  display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center;
+}
+.comp__footer-item { font-size: 13px; }
+.comp__footer-item strong { color: var(--red); }
+
+/* =========================================================
+   ROADMAP — timeline
+   ========================================================= */
+.road__header { max-width: 720px; margin-bottom: 64px; }
+.road__track {
+  position: relative;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  padding-top: 60px;
+}
+.road__track::before {
+  content: ""; position: absolute;
+  top: 28px; left: 8%; right: 8%;
+  height: 2px; background: var(--line);
+  z-index: 0;
+}
+.phase { position: relative; text-align: center; z-index: 1; }
+.phase__dot {
+  position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+  width: 56px; height: 56px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--line);
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 800; color: var(--muted);
+  transition: all 0.3s var(--ease);
+}
+.phase.is-active .phase__dot {
+  background: var(--red); color: #fff; border-color: var(--red);
+  transform: translateX(-50%) scale(1.05);
+  box-shadow: 0 8px 20px rgba(219,0,17,.3);
+}
+.phase__months {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.phase__name { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+.phase__desc { font-size: 13px; color: var(--ink-2); line-height: 1.5; padding: 0 4px; }
+@media (max-width: 900px) {
+  .road__track { grid-template-columns: 1fr; gap: 32px; padding-top: 0; }
+  .road__track::before { display: none; }
+  .phase__dot { position: relative; top: 0; margin-bottom: 12px; }
+}
+
+/* =========================================================
+   KPI COUNTERS
+   ========================================================= */
+.kpis__header { max-width: 720px; margin-bottom: 56px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.kpi {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 32px 24px; text-align: left;
+  transition: transform 0.3s var(--ease);
+}
+.kpi:hover { transform: translateY(-4px); }
+.kpi__value {
+  font-size: 56px; font-weight: 800; color: var(--red);
+  line-height: 1; letter-spacing: -0.03em; margin-bottom: 8px;
+}
+.kpi__value-suffix { font-size: 24px; color: var(--red-dark); margin-left: 4px; }
+.kpi__label { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.kpi__sub { font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* =========================================================
+   DECISIONS
+   ========================================================= */
+.dec__header { max-width: 720px; margin-bottom: 56px; }
+.dec__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.dec-col {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 32px;
+}
+.dec-col__title {
+  font-size: 14px; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 24px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.dec-col__title--red { color: var(--red); }
+.dec-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start;
+}
+.dec-item:last-child { border-bottom: none; padding-bottom: 0; }
+.dec-item__q { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.dec-item__meta { font-size: 12px; color: var(--muted); }
+.dec-item__when {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  color: #fff; background: var(--ink);
+  padding: 4px 10px; border-radius: 4px;
+  white-space: nowrap; align-self: start;
+}
+.dec-item__when--red { background: var(--red); }
+.dec-item__check {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--red); background: var(--red-soft);
+  padding: 4px 10px; border-radius: 4px;
+  white-space: nowrap; align-self: start;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dec-item__check::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+}
+@media (max-width: 900px) { .dec__grid { grid-template-columns: 1fr; } }
+
+/* =========================================================
+   CTA / FOOTER
+   ========================================================= */
+.cta { text-align: center; }
+.cta__title { margin-bottom: 20px; }
+.cta__sub { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0 auto 40px; }
+.cta__buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+.footer {
+  padding: 48px 0; background: var(--ink); color: #fff;
+  text-align: center;
+}
+.footer__brand { font-size: 14px; font-weight: 800; letter-spacing: 0.15em; margin-bottom: 8px; }
+.footer__sub { font-size: 12px; color: rgba(255,255,255,.5); }
+
+/* =========================================================
+   REVEAL ANIMATIONS
+   ========================================================= */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+[data-reveal-delay="100"] { transition-delay: 0.1s; }
+[data-reveal-delay="200"] { transition-delay: 0.2s; }
+[data-reveal-delay="300"] { transition-delay: 0.3s; }
+[data-reveal-delay="400"] { transition-delay: 0.4s; }
+[data-reveal-delay="500"] { transition-delay: 0.5s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     NAVIGATION
+     ===================================================== -->
+<nav class="nav" id="nav">
+  <div class="container nav__inner">
+    <a href="#hero" class="nav__brand">
+      <span class="nav__brand-mark">H</span>
+      <span>HSBC&nbsp;&nbsp;PRIVATE BANK</span>
+    </a>
+    <div class="nav__links" id="navLinks">
+      <a class="nav__link is-active" href="#problem">Challenge</a>
+      <a class="nav__link" href="#workflow">Solution</a>
+      <a class="nav__link" href="#roles">Roles</a>
+      <a class="nav__link" href="#architecture">Platform</a>
+      <a class="nav__link" href="#compliance">Compliance</a>
+      <a class="nav__link" href="#roadmap">Roadmap</a>
+      <a class="nav__link" href="#kpis">KPIs</a>
+    </div>
+    <a href="#cta" class="nav__cta">Decisions</a>
+  </div>
+</nav>
+
+<!-- =====================================================
+     HERO
+     ===================================================== -->
+<header class="hero" id="hero">
+  <div class="container">
+    <div class="hero__inner" data-reveal>
+      <div class="hero__meta">
+        <span>PRODUCT FOLDER</span>
+        <span class="hero__meta-divider"></span>
+        <span>v0.1</span>
+        <span class="hero__meta-divider"></span>
+        <span>JUNE 2026</span>
+      </div>
+      <h1 class="hero__title">
+        KYC Approval<br/><em>Workflow</em>
+      </h1>
+      <p class="hero__sub">
+        A role-based, audit-ready pipeline that turns fragmented KYC into a single system of record — from new client to onboarded in days, not weeks.
+      </p>
+      <div class="hero__flow">
+        <span class="hero__flow-chip is-red">Relationship Manager</span>
+        <span class="hero__flow-arrow">→</span>
+        <span class="hero__flow-chip">Client Lifecycle Mgmt</span>
+        <span class="hero__flow-arrow">→</span>
+        <span class="hero__flow-chip">Client Service</span>
+      </div>
+      <div class="hero__cta-row">
+        <a href="#problem" class="btn btn--primary">See the challenge</a>
+        <a href="#workflow" class="btn btn--ghost">Tour the solution</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <span>SCROLL</span>
+    <span class="scroll-cue__line"></span>
+  </div>
+</header>
+
+<!-- =====================================================
+     THE CHALLENGE
+     ===================================================== -->
+<section class="section" id="problem">
+  <div class="container">
+    <div class="problem__header" data-reveal>
+      <span class="eyebrow">The Challenge</span>
+      <h2>Today's KYC process is fragmented, slow, and exposes us to regulatory risk.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Cases are tracked across email, Excel, and shared drives. Cycle times stretch to weeks, rework is the norm, and periodic reviews are routinely overdue. Every month of delay is regulatory exposure and lost revenue.
+      </p>
+    </div>
+
+    <div class="problem__grid">
+      <div class="stat-card" data-reveal data-reveal-delay="100">
+        <div class="stat-card__label">Cycle Time</div>
+        <div class="stat-card__value">14–28<span class="stat-card__value-suffix">days</span></div>
+        <div class="stat-card__detail">to onboard an HNW client end-to-end. Industry benchmark is 5–7 days.</div>
+        <div class="stat-card__bar"><div class="stat-card__bar-fill" data-fill="100"></div></div>
+        <div class="stat-card__bar-label"><span>Today</span><span>↑ 4× target</span></div>
+      </div>
+
+      <div class="stat-card" data-reveal data-reveal-delay="200">
+        <div class="stat-card__label">Rework Rate</div>
+        <div class="stat-card__value">30<span class="stat-card__value-suffix">%</span></div>
+        <div class="stat-card__detail">of cases are returned at CLM for missing or incomplete data.</div>
+        <div class="stat-card__bar"><div class="stat-card__bar-fill" data-fill="100"></div></div>
+        <div class="stat-card__bar-label"><span>Today</span><span>Target &lt; 5%</span></div>
+      </div>
+
+      <div class="stat-card" data-reveal data-reveal-delay="300">
+        <div class="stat-card__label">Audit Evidence</div>
+        <div class="stat-card__value">2<span class="stat-card__value-suffix">weeks</span></div>
+        <div class="stat-card__detail">to gather evidence for a single regulator request — across multiple systems.</div>
+        <div class="stat-card__bar"><div class="stat-card__bar-fill" data-fill="100"></div></div>
+        <div class="stat-card__bar-label"><span>Today</span><span>Target &lt; 1h</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     THE SOLUTION — interactive workflow
+     ===================================================== -->
+<section class="section section--alt" id="workflow">
+  <div class="container">
+    <div class="workflow__header" data-reveal>
+      <span class="eyebrow">The Solution</span>
+      <h2>One pipeline, three gated stages, full audit trail.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Click any stage to see what happens. Each stage has clear ownership, an SLA, and an audit trail. Handoffs are system-driven, not email-based.
+      </p>
+    </div>
+
+    <div class="workflow__stages">
+      <div class="stage" data-reveal data-reveal-delay="100" data-stage>
+        <div class="stage__num">01</div>
+        <div class="stage__chip">Stage 1</div>
+        <h3 class="stage__name">Initiate</h3>
+        <div class="stage__role">Relationship Manager (RM)</div>
+        <p class="stage__goal">Collect complete CDD and submit a clean case to CLM.</p>
+        <div class="stage__toggle">
+          <span>What happens here</span>
+          <span class="stage__toggle-arrow">▾</span>
+        </div>
+        <div class="stage__details">
+          <ul>
+            <li>Initiate new client or periodic review</li>
+            <li>Complete dynamic CDD form (pre-filled from Salesforce)</li>
+            <li>Upload required documents (passport, proof of address, bank ref)</li>
+            <li>Self-declare PEP, risk indicators, source of wealth</li>
+            <li>Submit with note → case moves to CLM</li>
+            <li><strong>SLA:</strong> 5 business days</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stage" data-reveal data-reveal-delay="200" data-stage>
+        <div class="stage__num">02</div>
+        <div class="stage__chip">Stage 2</div>
+        <h3 class="stage__name">Review &amp; Decide</h3>
+        <div class="stage__role">Client Lifecycle Management (CLM)</div>
+        <p class="stage__goal">Verify identity, screen, risk-rate, and make a decision.</p>
+        <div class="stage__toggle">
+          <span>What happens here</span>
+          <span class="stage__toggle-arrow">▾</span>
+        </div>
+        <div class="stage__details">
+          <ul>
+            <li>Auto-screen: sanctions, PEP, adverse media</li>
+            <li>Verify identity documents &amp; cross-check CDD</li>
+            <li>Disposition every screening match (True / False / Inconclusive)</li>
+            <li>Validate Source of Wealth evidence</li>
+            <li>Assign risk rating (Low / Medium / High) with rationale</li>
+            <li>Approve, return, reject, or escalate to CLM Lead</li>
+            <li><strong>SLA:</strong> 3 BD (Low) / 5 BD (Med) / 7 BD (High)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stage" data-reveal data-reveal-delay="300" data-stage>
+        <div class="stage__num">03</div>
+        <div class="stage__chip">Stage 3</div>
+        <h3 class="stage__name">Approve &amp; Onboard</h3>
+        <div class="stage__role">Client Service (CS)</div>
+        <p class="stage__goal">Final compliance check and trigger downstream onboarding.</p>
+        <div class="stage__toggle">
+          <span>What happens here</span>
+          <span class="stage__toggle-arrow">▾</span>
+        </div>
+        <div class="stage__details">
+          <ul>
+            <li>Final sanity check on the case</li>
+            <li>Verify regulatory forms (W-8BEN, CRS, tax residency)</li>
+            <li>Cross-reference with Salesforce CRM data</li>
+            <li>Approve → triggers account opening via Kafka event</li>
+            <li>Return to CLM with reason (if issue) or reject (terminal)</li>
+            <li><strong>SLA:</strong> 2 BD (Low/Med) / 5 BD (High)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     ROLES & PERSONAS
+     ===================================================== -->
+<section class="section" id="roles">
+  <div class="container">
+    <div class="roles__header" data-reveal>
+      <span class="eyebrow">Who Uses It</span>
+      <h2>Six roles, one source of truth.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Each role has a tailored view, scoped permissions, and the right level of decision authority. Hover any card to highlight.
+      </p>
+    </div>
+
+    <div class="roles__grid">
+      <div class="role" data-reveal data-reveal-delay="100">
+        <div class="role__name">Relationship Manager</div>
+        <div class="role__desc">Initiates KYC and owns the client relationship end-to-end.</div>
+        <div class="role__persona">
+          <span class="role__avatar">ML</span>
+          <span>Mei Lin · Hong Kong</span>
+        </div>
+      </div>
+      <div class="role" data-reveal data-reveal-delay="150">
+        <div class="role__name">CLM Officer</div>
+        <div class="role__desc">Reviews CDD, runs screening, dispositions matches, rates risk.</div>
+        <div class="role__persona">
+          <span class="role__avatar">DC</span>
+          <span>David Chen · Singapore</span>
+        </div>
+      </div>
+      <div class="role" data-reveal data-reveal-delay="200">
+        <div class="role__name">CLM Team Lead</div>
+        <div class="role__desc">Second-line review on escalations; owns team SLA and quality.</div>
+        <div class="role__persona">
+          <span class="role__avatar">PS</span>
+          <span>Priya Sharma · London</span>
+        </div>
+      </div>
+      <div class="role" data-reveal data-reveal-delay="250">
+        <div class="role__name">Client Service</div>
+        <div class="role__desc">Final compliance check and downstream onboarding handoff.</div>
+        <div class="role__persona">
+          <span class="role__avatar">AR</span>
+          <span>Ahmad Rahman · Dubai</span>
+        </div>
+      </div>
+      <div class="role" data-reveal data-reveal-delay="300">
+        <div class="role__name">Compliance</div>
+        <div class="role__desc">Owns rule packs, monitors portfolio risk, signs off high-risk cases.</div>
+        <div class="role__persona">
+          <span class="role__avatar">SW</span>
+          <span>Sarah Williams · New York</span>
+        </div>
+      </div>
+      <div class="role" data-reveal data-reveal-delay="350">
+        <div class="role__name">Internal Audit</div>
+        <div class="role__desc">Tests controls, traces evidence, reports to the Audit Committee.</div>
+        <div class="role__persona">
+          <span class="role__avatar">JO</span>
+          <span>James O'Brien · Hong Kong</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     ARCHITECTURE
+     ===================================================== -->
+<section class="section section--ink" id="architecture">
+  <div class="container">
+    <div class="arch__header" data-reveal>
+      <span class="eyebrow eyebrow--light">Platform</span>
+      <h2>Cloud-native, modular, audit-by-design.</h2>
+      <p class="lead" style="margin-top:20px; color: rgba(255,255,255,.7);">
+        Modular monolith on Kubernetes, with a clear path to microservices. Encryption at rest and in transit. WORM audit log. Multi-region with data residency.
+      </p>
+    </div>
+
+    <div class="arch__layers">
+      <div class="arch-layer" data-reveal data-reveal-delay="100">
+        <div class="arch-layer__label">Client</div>
+        <div class="arch-layer__items">
+          <span class="arch-layer__pill">Web Browser (React SPA)</span>
+          <span class="arch-layer__pill">RM</span>
+          <span class="arch-layer__pill">CLM</span>
+          <span class="arch-layer__pill">CS</span>
+          <span class="arch-layer__pill">Compliance</span>
+        </div>
+      </div>
+
+      <div class="arch-layer" data-reveal data-reveal-delay="150">
+        <div class="arch-layer__label">Edge</div>
+        <div class="arch-layer__items">
+          <span class="arch-layer__pill">WAF + DDoS</span>
+          <span class="arch-layer__pill">API Gateway (Kong)</span>
+          <span class="arch-layer__pill">CDN</span>
+          <span class="arch-layer__pill">SSO (SAML/OIDC)</span>
+          <span class="arch-layer__pill">MFA</span>
+        </div>
+      </div>
+
+      <div class="arch-layer" data-reveal data-reveal-delay="200">
+        <div class="arch-layer__label">Application</div>
+        <div class="arch-layer__items">
+          <span class="arch-layer__pill">Core API (Spring Boot)</span>
+          <span class="arch-layer__pill">Workflow Engine (Temporal)</span>
+          <span class="arch-layer__pill">Screening Service</span>
+          <span class="arch-layer__pill">Notification Service</span>
+          <span class="arch-layer__pill">Reporting Service</span>
+          <span class="arch-layer__pill">Audit Service</span>
+        </div>
+      </div>
+
+      <div class="arch-layer" data-reveal data-reveal-delay="250">
+        <div class="arch-layer__label">Data</div>
+        <div class="arch-layer__items">
+          <span class="arch-layer__pill">PostgreSQL (OLTP)</span>
+          <span class="arch-layer__pill">Redis (cache)</span>
+          <span class="arch-layer__pill">OpenSearch (search)</span>
+          <span class="arch-layer__pill">S3 (encrypted, doc storage)</span>
+          <span class="arch-layer__pill">WORM Audit Log (7–10y)</span>
+        </div>
+      </div>
+
+      <div class="arch-layer" data-reveal data-reveal-delay="300">
+        <div class="arch-layer__label arch-layer__label--alt">External</div>
+        <div class="arch-layer__items">
+          <span class="arch-layer__pill">Salesforce CRM</span>
+          <span class="arch-layer__pill">Screening Vendor (Refinitiv / Dow Jones)</span>
+          <span class="arch-layer__pill">DMS (OpenText / SharePoint)</span>
+          <span class="arch-layer__pill">Account Opening (downstream)</span>
+          <span class="arch-layer__pill">Email / SMS Gateway</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     COMPLIANCE
+     ===================================================== -->
+<section class="section" id="compliance">
+  <div class="container">
+    <div class="comp__header" data-reveal>
+      <span class="eyebrow">Compliance</span>
+      <h2>One platform. Four regulators. Zero ambiguity.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Rule packs per jurisdiction, immutable audit trail, and WORM retention that meets the strictest of the four. Same product, configurable per market.
+      </p>
+    </div>
+
+    <div class="comp__grid">
+      <div class="jur" data-reveal data-reveal-delay="100">
+        <span class="jur__flag">HK</span>
+        <div class="jur__country">Hong Kong</div>
+        <div class="jur__reg">HKMA · AMLO · PDPO</div>
+        <ul class="jur__list">
+          <li>CDD/EDD rule pack with HKID verification</li>
+          <li>Annual review (6-mo for high-risk)</li>
+          <li>6-year audit retention</li>
+        </ul>
+      </div>
+      <div class="jur" data-reveal data-reveal-delay="200">
+        <span class="jur__flag">SG</span>
+        <div class="jur__country">Singapore</div>
+        <div class="jur__reg">MAS Notice 626 · PDPA · CDSA</div>
+        <ul class="jur__list">
+          <li>CDD/EDD rule pack with NRIC/FIN</li>
+          <li>Annual review (6-mo for high-risk)</li>
+          <li>5-year audit retention</li>
+        </ul>
+      </div>
+      <div class="jur" data-reveal data-reveal-delay="300">
+        <span class="jur__flag">UK</span>
+        <div class="jur__country">United Kingdom</div>
+        <div class="jur__reg">FCA · MLR 2017 · UK GDPR</div>
+        <ul class="jur__list">
+          <li>CDD/EDD rule pack with NINO</li>
+          <li>Annual review (6-mo for high-risk)</li>
+          <li>5-year audit retention</li>
+        </ul>
+      </div>
+      <div class="jur" data-reveal data-reveal-delay="400">
+        <span class="jur__flag">CH</span>
+        <div class="jur__country">Switzerland</div>
+        <div class="jur__reg">FINMA AMLO · FADP</div>
+        <ul class="jur__list">
+          <li>Strict SoW, UBO capture</li>
+          <li>Annual review (6-mo for high-risk)</li>
+          <li>10-year audit retention</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="comp__footer" data-reveal>
+      <div class="comp__footer-item"><strong>Wolfsberg Group</strong> KYC Standards</div>
+      <div class="comp__footer-item"><strong>FATF</strong> 40 Recommendations</div>
+      <div class="comp__footer-item"><strong>ISO 27001</strong> aligned</div>
+      <div class="comp__footer-item"><strong>GDPR / UK GDPR / PDPA / FADP</strong> compliant</div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     ROADMAP
+     ===================================================== -->
+<section class="section section--alt" id="roadmap">
+  <div class="container">
+    <div class="road__header" data-reveal>
+      <span class="eyebrow">Delivery</span>
+      <h2>15 months. 4 markets. 1 platform.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Discovery in month 1, foundation through month 4, MVP build months 5–9, pilot in Hong Kong months 10–11, then sequential rollout to Singapore, UK, and Switzerland.
+      </p>
+    </div>
+
+    <div class="road__track">
+      <div class="phase is-active" data-reveal data-reveal-delay="100">
+        <div class="phase__dot">P0</div>
+        <div class="phase__months">Month 1</div>
+        <div class="phase__name">Discovery</div>
+        <div class="phase__desc">Build-vs-buy, vendor selection, pilot market confirmed.</div>
+      </div>
+      <div class="phase" data-reveal data-reveal-delay="200">
+        <div class="phase__dot">P1</div>
+        <div class="phase__months">Months 2–4</div>
+        <div class="phase__name">Foundation</div>
+        <div class="phase__desc">Infra, SSO, DB, integrations with Salesforce, screening, DMS.</div>
+      </div>
+      <div class="phase" data-reveal data-reveal-delay="300">
+        <div class="phase__dot">P2</div>
+        <div class="phase__months">Months 5–9</div>
+        <div class="phase__name">MVP Build</div>
+        <div class="phase__desc">All 96 must-have features across the 4 jurisdictions.</div>
+      </div>
+      <div class="phase" data-reveal data-reveal-delay="400">
+        <div class="phase__dot">P3</div>
+        <div class="phase__months">Months 10–11</div>
+        <div class="phase__name">Pilot (HK)</div>
+        <div class="phase__desc">50 live cases in Hong Kong, hyper-care, go/no-go decision.</div>
+      </div>
+      <div class="phase" data-reveal data-reveal-delay="500">
+        <div class="phase__dot">P4</div>
+        <div class="phase__months">Months 12–15</div>
+        <div class="phase__name">Expansion</div>
+        <div class="phase__desc">Roll out to Singapore, UK, and Switzerland sequentially.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     KPIs
+     ===================================================== -->
+<section class="section" id="kpis">
+  <div class="container">
+    <div class="kpis__header" data-reveal>
+      <span class="eyebrow">Success Metrics</span>
+      <h2>What "good" looks like, 12 months after launch.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Four headline outcomes we will be measured on, plus four adoption & quality metrics that prove the system is actually being used and trusted.
+      </p>
+    </div>
+
+    <h3 style="margin-bottom: 24px; font-size: 14px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);" data-reveal>Business outcomes</h3>
+    <div class="kpi-grid" style="margin-bottom: 48px;">
+      <div class="kpi" data-reveal data-reveal-delay="100">
+        <div class="kpi__value"><span data-counter data-target="7" data-suffix="d">0</span></div>
+        <div class="kpi__label">Onboarding cycle time</div>
+        <div class="kpi__sub">Was 14–28 days. Target 5–7 days.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="150">
+        <div class="kpi__value"><span data-counter data-target="5" data-suffix="%">0</span></div>
+        <div class="kpi__label">Rework rate</div>
+        <div class="kpi__sub">Was 30%. Target &lt; 5%.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="200">
+        <div class="kpi__value"><span data-counter data-target="95" data-suffix="%">0</span></div>
+        <div class="kpi__label">Periodic review on-time</div>
+        <div class="kpi__sub">Was 60%. Target 95%.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="250">
+        <div class="kpi__value">&lt;<span data-counter data-target="1" data-suffix="h">0</span></div>
+        <div class="kpi__label">Audit evidence</div>
+        <div class="kpi__sub">Was 2 weeks. Target &lt; 1 hour.</div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom: 24px; font-size: 14px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted);" data-reveal>Adoption &amp; quality</h3>
+    <div class="kpi-grid">
+      <div class="kpi" data-reveal data-reveal-delay="100">
+        <div class="kpi__value">&gt;<span data-counter data-target="50">0</span></div>
+        <div class="kpi__label">RM NPS</div>
+        <div class="kpi__sub">Net Promoter Score from RMs.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="150">
+        <div class="kpi__value"><span data-counter data-target="90" data-suffix="%">0</span></div>
+        <div class="kpi__label">SLA compliance</div>
+        <div class="kpi__sub">Cases completed within SLA.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="200">
+        <div class="kpi__value"><span data-counter data-target="0">0</span></div>
+        <div class="kpi__label">P1 audit findings</div>
+        <div class="kpi__sub">Year-1 internal audit on KYC.</div>
+      </div>
+      <div class="kpi" data-reveal data-reveal-delay="250">
+        <div class="kpi__value"><span data-counter data-target="99.9" data-decimals="1" data-suffix="%">0</span></div>
+        <div class="kpi__label">Uptime</div>
+        <div class="kpi__sub">Production availability SLO.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     DECISIONS / NEXT STEPS
+     ===================================================== -->
+<section class="section" id="cta">
+  <div class="container">
+    <div class="dec__header" data-reveal>
+      <span class="eyebrow">Decisions Required</span>
+      <h2>What we need from you to keep moving.</h2>
+      <p class="lead" style="margin-top:20px;">
+        Five open decisions and a 30-day action list. Most have a Month 1 deadline so the build can stay on track.
+      </p>
+    </div>
+
+    <div class="dec__grid">
+      <div class="dec-col" data-reveal data-reveal-delay="100">
+        <div class="dec-col__title dec-col__title--red">Open Decisions</div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Build vs. Buy</div>
+            <div class="dec-item__meta">Owner: Steering Committee</div>
+          </div>
+          <div class="dec-item__when--red dec-item__when">Month 1.5</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Pilot market — confirm Hong Kong</div>
+            <div class="dec-item__meta">Owner: Head of Private Banking</div>
+          </div>
+          <div class="dec-item__when--red dec-item__when">Month 1</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Screening vendor (Refinitiv / Dow Jones)</div>
+            <div class="dec-item__meta">Owner: Compliance + Procurement</div>
+          </div>
+          <div class="dec-item__when--red dec-item__when">Month 2</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Cloud vs. on-prem (data residency)</div>
+            <div class="dec-item__meta">Owner: CIO + CISO</div>
+          </div>
+          <div class="dec-item__when--red dec-item__when">Month 1</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Group KYC platform — integrate or stand-alone?</div>
+            <div class="dec-item__meta">Owner: Group CTO</div>
+          </div>
+          <div class="dec-item__when--red dec-item__when">Month 2</div>
+        </div>
+      </div>
+
+      <div class="dec-col" data-reveal data-reveal-delay="200">
+        <div class="dec-col__title">Next 30 Days</div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Confirm steering committee members</div>
+          </div>
+          <div class="dec-item__check">Week 1</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Schedule build-vs-buy evaluation</div>
+          </div>
+          <div class="dec-item__check">Week 1</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Begin vendor RFI (screening)</div>
+          </div>
+          <div class="dec-item__check">Week 2</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Identify pilot users in HK</div>
+          </div>
+          <div class="dec-item__check">Week 3</div>
+        </div>
+
+        <div class="dec-item">
+          <div>
+            <div class="dec-item__q">Compliance kickoff for HK rule pack</div>
+          </div>
+          <div class="dec-item__check">Week 4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     FOOTER
+     ===================================================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__brand">HSBC&nbsp;&nbsp;PRIVATE BANK</div>
+    <div class="footer__sub">KYC Approval Workflow · Product Folder v0.1 · June 2026</div>
+  </div>
+</footer>
+
+<script>
+/* ====================================================================
+   1) NAV: scroll spy + scrolled state
+   ==================================================================== */
+(function () {
+  const nav = document.getElementById('nav');
+  const links = Array.from(document.querySelectorAll('.nav__link'));
+  const sections = links
+    .map(link => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+  // scrolled state for the nav border
+  const onScroll = () => {
+    nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // scroll spy
+  const setActive = (id) => {
+    links.forEach(link => {
+      const isActive = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('is-active', isActive);
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      // Use the entry closest to top that is intersecting
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActive(visible[0].target.id);
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    sections.forEach(s => obs.observe(s));
+  }
+})();
+
+/* ====================================================================
+   2) REVEAL ON SCROLL
+   ==================================================================== */
+(function () {
+  const els = document.querySelectorAll('[data-reveal]');
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('is-in'));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  els.forEach(el => obs.observe(el));
+})();
+
+/* ====================================================================
+   3) KPI COUNTERS — animate on scroll
+   ==================================================================== */
+(function () {
+  const counters = document.querySelectorAll('[data-counter]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animate = (el) => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    if (reduced) { el.textContent = target + suffix; return; }
+    const duration = 1400;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      // easeOutCubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const value = target * eased;
+      el.textContent = (decimals ? value.toFixed(decimals) : Math.round(value)) + suffix;
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = (decimals ? target.toFixed(decimals) : target) + suffix;
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!('IntersectionObserver' in window)) {
+    counters.forEach(c => c.textContent = (c.dataset.target) + (c.dataset.suffix || ''));
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { animate(e.target); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(c => obs.observe(c));
+})();
+
+/* ====================================================================
+   4) STAT-CARD BARS — fill on reveal
+   ==================================================================== */
+(function () {
+  const bars = document.querySelectorAll('.stat-card__bar-fill');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window)) {
+    bars.forEach(b => b.style.width = b.dataset.fill + '%');
+    return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.width = (reduced ? e.target.dataset.fill : e.target.dataset.fill) + '%';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(b => obs.observe(b));
+})();
+
+/* ====================================================================
+   5) WORKFLOW STAGE — click to expand details
+   ==================================================================== */
+(function () {
+  const stages = document.querySelectorAll('[data-stage]');
+  stages.forEach(stage => {
+    stage.addEventListener('click', (e) => {
+      // Don't toggle if the user clicked a link inside
+      if (e.target.closest('a')) return;
+      const wasOpen = stage.classList.contains('is-open');
+      // Close all others
+      stages.forEach(s => s.classList.remove('is-open'));
+      if (!wasOpen) stage.classList.add('is-open');
+    });
+  });
+})();
+</script>
+</body>
+</html>
